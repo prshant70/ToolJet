@@ -9,6 +9,14 @@ import { getTooljetEdition } from '@helpers/utils.helper';
 import { TOOLJET_EDITIONS } from '@modules/app/constants';
 
 type Subjects = InferSubjects<typeof DataSource> | 'all';
+
+/** Actions that connect, change or remove a data source (1mg guardrail: admins only). */
+const ADMIN_ONLY_DATA_SOURCE_ACTIONS = new Set<FEATURE_KEY>([
+  FEATURE_KEY.CREATE,
+  FEATURE_KEY.UPDATE,
+  FEATURE_KEY.DELETE,
+  FEATURE_KEY.SCOPE_CHANGE,
+]);
 export type FeatureAbility = Ability<[FEATURE_KEY, Subjects]>;
 
 @Injectable()
@@ -23,6 +31,19 @@ export class FeatureAbilityFactory extends AbilityFactory<FEATURE_KEY, Subjects>
     extractedMetadata: { moduleName: string; features: string[] },
     request?: any
   ): void {
+    // 1mg guardrail: only admins connect, change or remove data sources. Everyone else keeps read access and can
+    // still use data sources in apps, whatever their granular permissions say (the default Builder group carries
+    // dataSourceCreate/dataSourceDelete and isAllConfigurable). Filtering what `can` accepts covers every branch below.
+    if (!(UserAllPermissions.isAdmin || UserAllPermissions.superAdmin)) {
+      const grant = can;
+      can = ((actions: FEATURE_KEY | FEATURE_KEY[], ...rest: unknown[]) => {
+        const allowed = (Array.isArray(actions) ? actions : [actions]).filter(
+          (a) => !ADMIN_ONLY_DATA_SOURCE_ACTIONS.has(a)
+        );
+        if (allowed.length) (grant as (...args: unknown[]) => unknown)(allowed, ...rest);
+      }) as typeof can;
+    }
+
     // Data source permissions
     // EE - data source create/delete -> full access
     // CE - Admin - full access. builder -> use access
