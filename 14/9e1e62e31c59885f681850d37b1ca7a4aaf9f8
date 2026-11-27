@@ -1,0 +1,38 @@
+server/src/modules/organizations/AGENTS.md
+  s_2572f79296194b::t_54f0d16f00b132 1-18
+1MG-FORK.md
+  s_2572f79296194b::t_54f0d16f00b132 1-30
+server/test/modules/data-sources/unit/data-source-ability.spec.ts
+  s_2572f79296194b::t_24fd9e3b24855f 60-61,67-68,71,95-100,114-116,126,128-129,132
+  s_2572f79296194b::t_54f0d16f00b132 76-83
+server/test/modules/organizations/unit/workspace-create-ability.spec.ts
+  s_2572f79296194b::t_a1e643f08bf5c0 1-32,36-38,42-48,55-56
+  s_2572f79296194b::t_54f0d16f00b132 33-35,39-41,49-54
+server/src/modules/data-sources/AGENTS.md
+  s_2572f79296194b::t_54f0d16f00b132 48
+server/src/modules/data-sources/ability/index.ts
+  s_2572f79296194b::t_0b1721139e8f82 12-19,34-39,43-46
+  s_2572f79296194b::t_54f0d16f00b132 40-42
+server/src/modules/organizations/ability/index.ts
+  s_2572f79296194b::t_0b1721139e8f82 37-40
+server/test/modules/data-sources/unit/admin-only-ability.spec.ts
+  s_2572f79296194b::t_22675426f2639e 37,46,82
+  s_2572f79296194b::t_a1e643f08bf5c0 1-28,35-36,47-71,75-81,83-85
+  s_2572f79296194b::t_54f0d16f00b132 29-34,38-45,72-74
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "149e1e62e31c59885f681850d37b1ca7a4aaf9f8",
+  "prompts": {},
+  "sessions": {
+    "s_2572f79296194b": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "277ac7a2-1f6f-454e-9459-64588c398c65",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "Prashant Mishra <prashant.mishra@1mg.com>"
+    }
+  }
+}
