@@ -57,22 +57,30 @@ const CONFIGURATION_KEYS = [
 
 const DATA_SOURCE_ID = 'ds-1';
 
+// 1mg guardrail: only admins connect, change or remove data sources. A builder keeps read access whatever
+// granular create/delete/configure grants it carries (see admin-only-ability.spec.ts for the full matrix).
 describe('FeatureAbilityFactory — data-sources ability', () => {
   describe('delete-only builder', () => {
     // dataSourceDelete=true, dataSourceCreate=false, no configurable data sources.
     const ability = buildAbility(builderPermissions({ dataSourceDelete: true }), { tj_resource_id: DATA_SOURCE_ID });
 
-    it('can DELETE and run its dependency check', () => {
-      expect(ability.can(FEATURE_KEY.DELETE, DataSource)).toBe(true);
-      expect(ability.can(FEATURE_KEY.QUERIES_LINKED_TO_DATASOURCE, DataSource)).toBe(true);
+    it('cannot DELETE, even with the delete grant', () => {
+      expect(ability.can(FEATURE_KEY.DELETE, DataSource)).toBe(false);
     });
 
-    it('can GET so the data source can be listed for deletion', () => {
+    it('can still GET data sources', () => {
       expect(ability.can(FEATURE_KEY.GET, DataSource)).toBe(true);
     });
 
     // Regression: delete-only must not grant UPDATE/configuration (credential-redirect escalation).
-    it.each(CONFIGURATION_KEYS)('cannot %s', (key) => {
+    it.each(
+      CONFIGURATION_KEYS.filter(
+        (key) =>
+          key !== FEATURE_KEY.GET_BY_ENVIRONMENT &&
+          key !== FEATURE_KEY.TEST_CONNECTION &&
+          key !== FEATURE_KEY.VALIDATE_OPTIONS
+      )
+    )('cannot %s', (key) => {
       expect(ability.can(key, DataSource)).toBe(false);
     });
 
@@ -84,9 +92,12 @@ describe('FeatureAbilityFactory — data-sources ability', () => {
   describe('create-only builder', () => {
     const ability = buildAbility(builderPermissions({ dataSourceCreate: true }));
 
-    it('can CREATE and configure data sources', () => {
-      expect(ability.can(FEATURE_KEY.CREATE, DataSource)).toBe(true);
-      expect(ability.can(FEATURE_KEY.UPDATE, DataSource)).toBe(true);
+    it('cannot CREATE or UPDATE, even with the create grant', () => {
+      expect(ability.can(FEATURE_KEY.CREATE, DataSource)).toBe(false);
+      expect(ability.can(FEATURE_KEY.UPDATE, DataSource)).toBe(false);
+    });
+
+    it('can still GET data sources', () => {
       expect(ability.can(FEATURE_KEY.GET, DataSource)).toBe(true);
     });
 
@@ -96,14 +107,13 @@ describe('FeatureAbilityFactory — data-sources ability', () => {
   });
 
   describe('delete + configure-all builder', () => {
-    // Configure legitimately grants UPDATE — Delete must not short-circuit before this branch.
     const ability = buildAbility(
       builderPermissions({ dataSourceDelete: true, dataSource: { isAllConfigurable: true } })
     );
 
-    it('can both DELETE and UPDATE', () => {
-      expect(ability.can(FEATURE_KEY.DELETE, DataSource)).toBe(true);
-      expect(ability.can(FEATURE_KEY.UPDATE, DataSource)).toBe(true);
+    it('cannot DELETE or UPDATE, even with configure-all', () => {
+      expect(ability.can(FEATURE_KEY.DELETE, DataSource)).toBe(false);
+      expect(ability.can(FEATURE_KEY.UPDATE, DataSource)).toBe(false);
     });
   });
 
@@ -113,13 +123,13 @@ describe('FeatureAbilityFactory — data-sources ability', () => {
       dataSource: { configurableDataSourceId: [DATA_SOURCE_ID] },
     });
 
-    it('can UPDATE the specifically-configurable data source', () => {
+    it('cannot UPDATE even the data source it was granted Configure on', () => {
       const ability = buildAbility(permissions, { tj_resource_id: DATA_SOURCE_ID });
-      expect(ability.can(FEATURE_KEY.UPDATE, DataSource)).toBe(true);
-      expect(ability.can(FEATURE_KEY.DELETE, DataSource)).toBe(true);
+      expect(ability.can(FEATURE_KEY.UPDATE, DataSource)).toBe(false);
+      expect(ability.can(FEATURE_KEY.DELETE, DataSource)).toBe(false);
     });
 
-    it('cannot UPDATE a different data source it was not granted Configure on', () => {
+    it('cannot UPDATE a different data source either', () => {
       const ability = buildAbility(permissions, { tj_resource_id: 'ds-other' });
       expect(ability.can(FEATURE_KEY.UPDATE, DataSource)).toBe(false);
     });
