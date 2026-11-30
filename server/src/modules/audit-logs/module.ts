@@ -1,5 +1,6 @@
 import { Module, DynamicModule } from '@nestjs/common';
 import { SubModule } from '@modules/app/sub-module';
+import { AuditLogsListener } from './listener';
 
 @Module({})
 export class AuditLogsModule extends SubModule {
@@ -10,6 +11,8 @@ export class AuditLogsModule extends SubModule {
 
     return this.cacheModule(cacheKey, {
       module: AuditLogsModule,
+      // 1mg fork: persists `auditLogEntry` events (CE has no listener of its own).
+      providers: [AuditLogsListener],
     });
   }
 }

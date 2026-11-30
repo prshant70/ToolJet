@@ -8,8 +8,20 @@ This fork carries **two server-side guardrails** that upstream ToolJet CE does n
 | Only admins create workspaces | `server/src/modules/organizations/ability/index.ts` | `server/test/modules/organizations/unit/workspace-create-ability.spec.ts` |
 | Only admins connect, change or remove data sources (builders keep read and use) | `server/src/modules/data-sources/ability/index.ts` | `server/test/modules/data-sources/unit/admin-only-ability.spec.ts`, `data-source-ability.spec.ts` |
 
-Both are enforced on the server, so they hold for the UI, the API and the MCP server alike. The buttons stay visible
+| Audit trail: persist ToolJet's audit events to `audit_logs`, tagged with the calling client | `server/src/modules/audit-logs/listener.ts`, `module.ts`, `modules/app/interceptors/response.interceptor.ts` | `server/test/modules/audit-logs/unit/audit-logs-listener.spec.ts`, `server/test/modules/app/unit/response-interceptor-client.spec.ts` |
+
+The guardrails are enforced on the server, so they hold for the UI, the API and the MCP server alike. The buttons stay visible
 for non-admins and the API answers 403.
+
+## Audit trail
+
+CE emits audit events but never saves them. The fork's listener writes them to `audit_logs`: who created, updated, released
+or deleted apps, who changed data sources, users, groups and workspaces, plus logins, with user, time and IP. Editor-level
+edits (components, pages, queries) are deliberately not covered. Rows older than 90 days are deleted by ToolJet's built-in
+job unless `AUDIT_LOGS_RETENTION_PERIOD` says otherwise. Clients can send an `x-tooljet-client` header (the MCP server sends
+`tooljet-ce-mcp-1mg`); it is stored as `metadata.client` so a row shows whether a change came from the MCP or the editor.
+The header is a label, not authentication. The MCP reads apps through ToolJet's export call, so its reads show up as
+`APP_EXPORT` rows; filter them out of reports. On EE the listener does nothing (EE has its own).
 
 ## Remotes
 
