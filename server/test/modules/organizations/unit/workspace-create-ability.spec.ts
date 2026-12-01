@@ -8,7 +8,7 @@
  */
 import { UserAllPermissions } from '@modules/app/types';
 import { FEATURE_KEY } from '@modules/organizations/constants';
-import { FeatureAbility, FeatureAbilityFactory } from '@modules/organizations/ability';
+import { OrganizationAbility, FeatureAbilityFactory } from '@modules/organizations/ability';
 import { Organization } from '@entities/organization.entity';
 import { buildAbilityViaFactory, buildPermissions } from '../../../helpers/ability';
 
@@ -18,7 +18,7 @@ const factory = (personalWorkspaceAllowed: boolean) =>
     { resourceActionsPermission: jest.fn() } as any
   );
 const ability = (p: Partial<UserAllPermissions>, allowed = true) =>
-  buildAbilityViaFactory<FeatureAbility>(factory(allowed) as any, p);
+  buildAbilityViaFactory<OrganizationAbility>(factory(allowed) as any, p);
 
 describe('organizations ability: only admins create workspaces', () => {
   it('lets a workspace admin create a workspace', async () => {
