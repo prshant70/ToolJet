@@ -1,0 +1,19 @@
+server/test/modules/organizations/unit/workspace-create-ability.spec.ts
+  s_2572f79296194b::t_785d35f49b9e23 11,21
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "479b2e0693fa492b53034ec3a1a193ad86821ef2",
+  "prompts": {},
+  "sessions": {
+    "s_2572f79296194b": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "277ac7a2-1f6f-454e-9459-64588c398c65",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "Prashant Mishra <prashant.mishra@1mg.com>"
+    }
+  }
+}
