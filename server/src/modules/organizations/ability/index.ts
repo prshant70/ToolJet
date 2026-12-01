@@ -34,8 +34,10 @@ export class FeatureAbilityFactory extends AbilityFactory<FEATURE_KEY, Subjects>
     // Organization listing is available to all
     can(FEATURE_KEY.GET, Organization);
 
-    if (isPersonalWorkspaceAllowed || superAdmin) {
-      // Create is available for all users, controlled by guards
+    // 1mg guardrail: workspaces are data-source boundaries, so only admins may create them. Upstream lets every
+    // authenticated user create one while ALLOW_PERSONAL_WORKSPACE is on (hard-coded 'true' in CE).
+    // A workspace admin needs the setting on; a super admin can always create.
+    if (superAdmin || (isAdmin && isPersonalWorkspaceAllowed)) {
       can([FEATURE_KEY.CREATE, FEATURE_KEY.CHECK_UNIQUE], Organization);
     }
 

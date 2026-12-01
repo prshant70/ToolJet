@@ -13,6 +13,21 @@ import { AUDIT_LOGS_REQUEST_CONTEXT_KEY } from '../constants';
 import { cloneDeep } from 'lodash';
 import * as requestIp from 'request-ip';
 
+const CLIENT_HEADER = 'x-tooljet-client';
+
+/**
+ * The calling client's self-reported name (for example the MCP server), so an audit row can say whether a change came
+ * from the MCP or the editor. It is NOT authenticated: use it to label, never to authorise. Kept to a short plain
+ * identifier so it cannot inject odd characters into the log.
+ */
+function clientName(request: any): string | undefined {
+  const raw = request?.headers?.[CLIENT_HEADER];
+  const value = Array.isArray(raw) ? raw[0] : raw;
+  if (typeof value !== 'string') return undefined;
+  const capped = value.slice(0, 64);
+  return /^[A-Za-z0-9._:/-]+$/.test(capped) ? capped : undefined;
+}
+
 @Injectable()
 export class ResponseInterceptor implements NestInterceptor {
   constructor(
@@ -82,6 +97,7 @@ export class ResponseInterceptor implements NestInterceptor {
               ...logsData,
               ipAddress: clientIp || (request && requestIp.getClientIp(request)),
               userAgent: request?.headers['user-agent'],
+              client: clientName(request),
               resourceType: module,
               actionType: logsData?.actionType || featureInfo?.auditLogsKey || features[0],
             });

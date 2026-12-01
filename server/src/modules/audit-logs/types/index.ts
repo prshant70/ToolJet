@@ -23,6 +23,8 @@ export interface AuditLogFields {
   resourceName?: string;
   ipAddress?: string;
   userAgent?: string;
+  /** self-reported calling client from the x-tooljet-client header (for example the MCP server) */
+  client?: string;
   metadata?: object;
   organizationIds?: Array<string>;
 }
