@@ -1,6 +1,6 @@
-name: Build CE image for the 1mg POC
+name: Build CE image for the 1mg POC (arm64)
 
-# Builds docker/ce-production.Dockerfile from this branch (CE only: the private EE submodules are not checked out)
+# Builds docker/1mg-poc.Dockerfile (ce-production.Dockerfile made architecture-aware) from this branch (CE only: the private EE submodules are not checked out)
 # and pushes a private image to GHCR, tagged with the git commit. The VM only pulls it.
 on:
   push:
@@ -21,7 +21,8 @@ env:
 
 jobs:
   build:
-    runs-on: ubuntu-latest
+    # Native arm64 runner: the POC VM is arm64, and emulating this build under QEMU would be slow and fragile
+    runs-on: ubuntu-24.04-arm
     timeout-minutes: 90
     steps:
       - name: Free up disk space
@@ -50,8 +51,8 @@ jobs:
       - uses: docker/build-push-action@v6
         with:
           context: .
-          file: docker/ce-production.Dockerfile
-          platforms: linux/amd64
+          file: docker/1mg-poc.Dockerfile
+          platforms: linux/arm64
           push: true
           tags: ${{ env.IMAGE }}:${{ steps.tag.outputs.tag }}
           provenance: mode=min
