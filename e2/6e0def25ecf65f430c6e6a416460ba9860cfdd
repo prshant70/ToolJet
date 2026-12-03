@@ -1,0 +1,19 @@
+.github/workflows/1mg-poc-image.yml
+  s_2572f79296194b::t_5afc7205987d1d 1-61
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "e26e0def25ecf65f430c6e6a416460ba9860cfdd",
+  "prompts": {},
+  "sessions": {
+    "s_2572f79296194b": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "277ac7a2-1f6f-454e-9459-64588c398c65",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "Prashant Mishra <prashant.mishra@1mg.com>"
+    }
+  }
+}
